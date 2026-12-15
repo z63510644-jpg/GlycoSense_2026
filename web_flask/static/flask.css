@@ -1,0 +1,15 @@
+/* Minimal behaviour layer for the Flask edition.
+   Visual rules live in styles.css, which is the React build's stylesheet verbatim.
+   Everything here only adds the interaction parity the React app had in JS. */
+
+/* icon wrappers behave as if the svg were a direct child of its button */
+.ico-moon,
+.ico-sun { display: contents; }
+.app:not(.dark) .ico-sun { display: none; }
+.app.dark .ico-moon { display: none; }
+
+/* the demo picker is rendered once and shown on demand, like the React dialog */
+.demo-picker-backdrop[hidden] { display: none !important; }
+
+/* hidden helper forms must not take part in layout */
+form[hidden] { display: none !important; }
