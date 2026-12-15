@@ -167,10 +167,12 @@ svg{flex:none}
 /* ---------- workspace ---------- */
 .workspace{
   display:grid;
-  grid-template-columns:minmax(0,1.6fr) minmax(320px,.85fr);
+  grid-template-columns:minmax(0,1fr);
   gap:28px;
   align-items:stretch;
 }
+.form-panel .disclaimer{margin-top:32px}
+
 
 /* ---------- glass cards ---------- */
 .form-panel,.insight-panel,.panel-card{
@@ -632,6 +634,12 @@ svg{flex:none}
 /* =========================================================================
    Responsive
    ========================================================================= */
+/* wide screens: the form is the whole page, so the fields use three columns */
+@media(min-width:1180px){
+  .field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .form-panel{padding:52px 58px 48px}
+}
+
 @media(max-width:1080px){
   .main-shell{padding-top:56px}
   .workspace{grid-template-columns:1fr}
