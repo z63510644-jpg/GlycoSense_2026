@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block main %}
+            <section class="intro">
+              <div class="eyebrow"><span class="pulse-dot"></span>{{ t.eyebrow }}</div>
+              <h1>{{ t.hero.split('\n')[0] }}<br /><span class="hero-accent">{{ t.hero.split('\n')[1] }}</span></h1>
+              <p>{{ t.sub }}</p>
+            </section>
+            <section class="workspace">
+              <div class="form-panel">
+                <div class="panel-heading">
+                  <div>
+                    <div class="section-kicker">{{ t.inputStep }}</div>
+                    <h2>{{ t.input }}</h2>
+                    <p>{{ t.inputSub }}</p>
+                  </div>
+                  <div class="heading-icon">{{ icons['ClipboardList@22']|safe }}</div>
+                </div>
+                <div class="demo-strip">
+                  <div class="demo-icon">{{ icons['FlaskConical@18']|safe }}</div>
+                  <div class="demo-copy"><strong>{{ t.demo }}</strong><span>{{ t.demoSub }}</span></div>
+                  <button class="demo-button" type="button" onclick="gsOpenDemo()">{{ icons['Sparkles@15']|safe }}{{ t.demoAction }}</button>
+                </div>
+                <div class="demo-picker-backdrop" id="gs-demo" hidden onclick="if(event.target===this)gsCloseDemo()">
+                  <aside class="demo-picker" role="dialog" aria-modal="true" aria-label="{{ 'اختيار بيانات تجريبية' if rtl else 'Choose demo data' }}">
+                    <div class="demo-picker-head">
+                      <div>
+                        <span class="section-kicker">{{ 'ثلاث حالات تجريبية' if rtl else 'THREE DEMO SCENARIOS' }}</span>
+                        <h3>{{ 'اختر مجموعة البيانات' if rtl else 'Choose a data set' }}</h3>
+                      </div>
+                      <button type="button" class="demo-picker-close" onclick="gsCloseDemo()" aria-label="{{ 'إغلاق' if rtl else 'Close' }}">×</button>
+                    </div>
+                    <p class="demo-picker-note">{{ 'كل اختيار يحمّل قيماً مختلفة تمامًا في الحقول.' if rtl else 'Each option fills the form with a completely different fictional profile.' }}</p>
+                    <div class="demo-options">
+                      <button type="button" class="demo-option demo-low" onclick="gsApplyDemo('low')"><span class="demo-option-number">1</span><span><strong>{{ 'مستوى منخفض' if rtl else 'Lower range' }}</strong><small>{{ 'بيانات تجريبية منخفضة' if rtl else 'Fictional lower-range values' }}</small></span>{{ icons['ArrowRight@17']|safe }}</button>
+                      <button type="button" class="demo-option demo-mid" onclick="gsApplyDemo('mid')"><span class="demo-option-number">2</span><span><strong>{{ 'مستوى متوسط' if rtl else 'Intermediate range' }}</strong><small>{{ 'بيانات تجريبية متوسطة' if rtl else 'Fictional intermediate values' }}</small></span>{{ icons['ArrowRight@17']|safe }}</button>
+                      <button type="button" class="demo-option demo-very" onclick="gsApplyDemo('very')"><span class="demo-option-number">3</span><span><strong>{{ 'مستوى مرتفع جدًا' if rtl else 'Very high range' }}</strong><small>{{ 'بيانات تجريبية مرتفعة جدًا' if rtl else 'Fictional very-high values' }}</small></span>{{ icons['ArrowRight@17']|safe }}</button>
+                    </div>
+                    <p class="demo-picker-foot">{{ 'بيانات افتراضية للتجربة فقط وليست بيانات مرضى حقيقيين.' if rtl else 'Fictional educational examples only — not real patient data.' }}</p>
+                  </aside>
+                </div>
+                <form method="post" action="{{ url_for('analyze') }}" id="gs-form" onsubmit="return gsSubmit()">
+                  <div class="form-section-title"><span>01</span><b>{{ t.coreMeasurements }}</b><i></i></div>
+                  <div class="field-grid">
+                    {% for name, label, unit, min, max, step in fields %}
+                    <label class="field"><span class="field-label">{{ t[label] }}</span><div class="input-wrap"><input type="number" name="{{ name }}" min="{{ min }}" max="{{ max }}" step="{{ step }}" required placeholder="—" value="{{ values[name] }}" /><span>{{ unit }}</span></div></label>
+                    {% endfor %}
+                  </div>
+                  <div class="form-section-title second"><span>02</span><b>{{ t.lifestyleHistory }}</b><i></i></div>
+                  <div class="question-list">
+                    {% for name, label, hint, icon in questions %}
+                    <div class="question-row">
+                      <div class="question-icon">{{ icons[icon]|safe }}</div>
+                      <div class="question-text"><strong>{{ t[label] }}</strong><small>{{ t[hint] }}</small></div>
+                      <div class="choice-group" data-field="{{ name }}">
+                        <button type="button" class="choice {{ 'selected' if values[name] == 'yes' else '' }}" aria-pressed="{{ 'true' if values[name] == 'yes' else 'false' }}" onclick="gsChoose(this,'yes')"><span class="choice-dot"></span>{{ t.yes }}</button>
+                        <button type="button" class="choice {{ 'selected' if values[name] == 'no' else '' }}" aria-pressed="{{ 'true' if values[name] == 'no' else 'false' }}" onclick="gsChoose(this,'no')"><span class="choice-dot"></span>{{ t.no }}</button>
+                      </div>
+                      <input type="hidden" name="{{ name }}" id="gs-{{ name }}" value="{{ values[name] }}" />
+                    </div>
+                    {% endfor %}
+                  </div>
+                  {% if error %}<div class="error-message">{{ icons['AlertTriangle@16']|safe }}{{ error }}</div>{% endif %}
+                  <div class="form-actions">
+                    <button class="primary-button" type="submit"{% if not complete %} disabled{% endif %}>{{ t.analyze }}{{ icons['ArrowRight@17']|safe }}</button>
+                    <button class="clear-button" type="button" onclick="gsReset()">{{ icons['RotateCcw@15']|safe }}{{ t['clear'] }}</button>
+                  </div>
+                </form>
+                <div class="disclaimer"><span>i</span><p>{{ t.disclaimer }}</p></div>
+              </div>
+            </section>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block main %}
+            <section class="results-page animate-in">
+              <div class="results-toolbar">
+                <div>
+                  <div class="section-kicker">{{ t.resultsStep }}</div>
+                  <h2>{{ t.results }}</h2>
+                </div>
+                <button class="back-button" type="button" onclick="gsEdit()">{{ icons['ArrowLeft@16']|safe }}{{ t.edit }}</button>
+              </div>
+              <div class="results-grid">
+                <section class="panel-card score-panel score-modern {{ band }}">
+                  <div class="score-modern-header">
+                    <div class="score-modern-copy">
+                      <span class="score-label">{{ t.score }}</span>
+                      <h3>{{ title }}</h3>
+                      <p class="result-intro">{{ intro }}</p>
+                    </div>
+                    <div class="score-ring {{ band }}" style="--score: {{ score_pct }}%;">
+                      <div><strong>{{ score }}</strong><span>/100</span></div>
+                    </div>
+                  </div>
+                  <div class="score-track"><span style="width: {{ score_pct }}%;"></span></div>
+                  <div class="score-level-row">
+                    <span class="band-pill {{ band }}">{{ band_name }}</span>
+                    <span>{{ score }} / 100</span>
+                  </div>
+                  <p class="score-note">{{ icons['ShieldCheck@15']|safe }}{{ t.note }}</p>
+                  <div class="factor-heading"><h3>{{ t.factors }}</h3><span>{{ factors|length }}</span></div>
+                  {% if factors %}
+                  <div class="factor-list">
+                    {% for factor in factors %}
+                    <div class="factor-item"><span class="factor-check">{{ icons['Check@13']|safe }}</span>{{ factor }}</div>
+                    {% endfor %}
+                  </div>
+                  {% else %}
+                  <p class="empty-factors">{{ t.none }}</p>
+                  {% endif %}
+                </section>
+                <section class="panel-card clinical-panel" style="grid-column: 1 / -1;">
+                  <div class="section-heading">
+                    <div class="section-icon">{{ icons['FlaskConical@19']|safe }}</div>
+                    <div>
+                      <div class="section-kicker">{{ t.labReview }}</div>
+                      <h3>{{ t.clinicalTitle }}</h3>
+                    </div>
+                  </div>
+                  <div class="clinical-test-grid">
+                    {% for test in tests %}
+                    <article class="clinical-test">
+                      <div class="section-kicker">{{ test.label }}</div>
+                      <div class="clinical-value">{{ test.value }} <small>{{ test.unit }}</small></div>
+                      <span class="clinical-status {{ test.category }}">{{ test.status }}</span>
+                      <p>{{ test.reference }}</p>
+                    </article>
+                    {% endfor %}
+                  </div>
+                  <p class="score-note">{{ icons['ShieldCheck@15']|safe }}{{ clinical_note }}</p>
+                  <a class="guideline-link" href="{{ guideline_url }}" target="_blank" rel="noreferrer">{{ guideline_label }}</a>
+                </section>
+                <section class="panel-card profile-panel" style="grid-column: 1 / -1;">
+                  <div class="section-heading">
+                    <div class="section-icon">{{ icons['ClipboardList@19']|safe }}</div>
+                    <div>
+                      <div class="section-kicker">{{ t.assessmentSummary }}</div>
+                      <h3>{{ t.profileTitle }}</h3>
+                      <p class="profile-note">{{ t.profileNote }}</p>
+                    </div>
+                  </div>
+                  <div class="profile-grid">
+                    {% for label, value in profile %}
+                    <div><span>{{ label }}</span><strong>{{ value }}</strong></div>
+                    {% endfor %}
+                  </div>
+                </section>
+                {% if ml %}
+                <section class="panel-card ml-panel" style="grid-column: 1 / -1;">
+                  <div class="section-heading">
+                    <div class="section-icon">{{ icons['Sparkles@19']|safe }}</div>
+                    <div>
+                      <div class="section-kicker">{{ t.modelEyebrow }}</div>
+                      <h3>{{ t.modelTitle }}</h3>
+                    </div>
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin: 8px 0px 16px;">
+                    <div>
+                      <div class="section-kicker">{{ t.selectedModel }}</div>
+                      <h3 style="margin: 6px 0px;">{{ model_name }}</h3>
+                    </div>
+                    <span class="band-pill {{ 'high' if ml.prediction == 1 else 'low' }}">{{ t.predictedClass }}: {{ ml.prediction }}</span>
+                  </div>
+                  <div class="ml-metrics-grid">
+                    {% for label, value in metrics %}
+                    <div class="advice-card">
+                      <div class="section-kicker">{{ label }}</div>
+                      <div class="score-number" style="font-size: 34px;">{{ value }}<small>%</small></div>
+                    </div>
+                    {% endfor %}
+                  </div>
+                  <div class="factor-heading"><h3>{{ t.trainingData }}</h3><span>{{ ml.training_records }} {{ t.trainingRecords }}</span></div>
+                  <p class="score-note" style="margin-top: 16px;">{{ icons['ShieldCheck@15']|safe }}{{ ml_note }}</p>
+                </section>
+                {% endif %}
+                <section class="panel-card guidance-section">
+                  <div class="section-heading">
+                    <div class="section-icon">{{ icons['BookOpen@19']|safe }}</div>
+                    <div>
+                      <div class="section-kicker">{{ t.guidanceEyebrow }}</div>
+                      <h3>{{ t.advice }}</h3>
+                      <p class="profile-note">{{ t.guidanceIntro }}</p>
+                    </div>
+                  </div>
+                  <div class="advice-grid">
+                    {% for item in guidance %}
+                    <article class="advice-card guidance-card">
+                      <div class="advice-number">0{{ item.n }}</div>
+                      <div class="guidance-copy">
+                        <span class="advice-label">{{ t.guidanceAction }}</span>
+                        <h4>{{ item.title }}</h4>
+                        <div class="guidance-example"><span>{{ t.exampleLabel }}</span><strong>{{ item.example }}</strong></div>
+                      </div>
+                    </article>
+                    {% endfor %}
+                  </div>
+                </section>
+              </div>
+              <div class="results-footer-actions">
+                <button class="secondary-button" type="button" onclick="window.print()">{{ icons['Printer@16']|safe }}{{ t.print }}</button>
+                <button class="primary-button compact" type="button" onclick="gsEdit()">{{ icons['ArrowLeft@16']|safe }}{{ t.back }}</button>
+              </div>
+              <div class="disclaimer result-disclaimer"><span>i</span><p>{{ t.disclaimer }}</p></div>
+            </section>
+            <form method="post" action="{{ url_for('edit') }}" id="gs-edit" hidden>
+              {% for name in ['age', 'hba1c', 'fasting_glucose', 'ogtt_2h', 'bmi', 'systolic_bp', 'family_history', 'smoking', 'physical_activity'] %}
+              <input type="hidden" name="{{ name }}" value="{{ values[name] }}" />
+              {% endfor %}
+            </form>
+{% endblock %}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="{{ 'ar' if rtl else 'en' }}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1014" />
+    <meta name="description" content="GlycoSense educational health indicator experience." />
+    <title>GlycoSense — Health Indicators</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='flask.css') }}" />
+  </head>
+  <body>
+    <div id="root">
+      <div class="app light" dir="{{ 'rtl' if rtl else 'ltr' }}">
+        <div class="app-content">
+          <header class="topbar">
+            <a class="brand" href="{{ url_for('index') }}" aria-label="GlycoSense">
+              <span class="brand-mark">{{ icons['HeartPulse@21']|safe }}</span>
+              <span class="brand-text">
+                <strong>Glyco<span>Sense</span></strong>
+                <small>{{ t.brandTagline }}</small>
+              </span>
+            </a>
+            <div class="topbar-context"><span class="topbar-dot"></span>{{ context_label }}</div>
+            <div class="top-actions">
+              <button class="icon-button" type="button" aria-label="{{ 'تغيير المظهر' if rtl else 'Toggle theme' }}" onclick="gsToggleTheme(this)">
+                <span class="ico-moon">{{ icons['Moon@18']|safe }}</span><span class="ico-sun">{{ icons['Sun@18']|safe }}</span>
+              </button>
+              <button class="language-button" type="button" onclick="gsSwitchLang()">{{ icons['Globe2@16']|safe }}{{ t.lang }}</button>
+              <span class="profile-chip">{{ icons['HeartPulse@17']|safe }}</span>
+            </div>
+          </header>
+          <main class="main-shell">
+{% block main %}{% endblock %}
+            <footer>
+              <span>© 2026 GlycoSense</span>
+              <span>{{ t.footerDisclaimer }}</span>
+            </footer>
+          </main>
+        </div>
+      </div>
+    </div>
+    <script>window.GS_DEMOS = {{ demos|tojson }}; window.GS_YES = {{ t.yes|tojson }};</script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>
